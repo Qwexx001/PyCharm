@@ -1,0 +1,98 @@
+class User:
+    def __init__(self, user_id: int, name: str, access_level: str = "user") -> None:
+        self.__user_id = user_id
+        self.__name = name
+        self.__access_level = access_level
+
+    def get_user_id(self) -> int:
+        return self.__user_id
+
+    def set_user_id(self, user_id: int) -> None:
+        if not isinstance(user_id, int) or user_id <= 0:
+            raise ValueError("ID пользователя должен быть положительным целым числом.")
+        self.__user_id = user_id
+
+    def get_name(self) -> str:
+        return self.__name
+
+    def set_name(self, name: str) -> None:
+        if not name or not name.strip():
+            raise ValueError("Имя пользователя не может быть пустым.")
+        self.__name = name.strip()
+
+    def get_access_level(self) -> str:
+        return self.__access_level
+
+    def set_access_level(self, access_level: str) -> None:
+        if not access_level or not access_level.strip():
+            raise ValueError("Уровень доступа не может быть пустым.")
+        self.__access_level = access_level.strip()
+
+    def __repr__(self) -> str:
+        return (
+            f"User(id={self.__user_id}, name={self.__name!r}, "
+            f"access_level={self.__access_level!r})"
+        )
+
+
+class Admin(User):
+    def __init__(self, user_id: int, name: str, admin_access_level: str = "admin") -> None:
+        super().__init__(user_id=user_id, name=name, access_level="admin")
+        self.__admin_access_level = admin_access_level
+
+    def get_admin_access_level(self) -> str:
+        return self.__admin_access_level
+
+    def set_admin_access_level(self, admin_access_level: str) -> None:
+        if not admin_access_level or not admin_access_level.strip():
+            raise ValueError("Уровень доступа администратора не может быть пустым.")
+        self.__admin_access_level = admin_access_level.strip()
+
+    def add_user(self, users: list[User], user: User) -> bool:
+        if not isinstance(user, User):
+            raise TypeError("Можно добавлять только экземпляры класса User.")
+
+        if any(existing.get_user_id() == user.get_user_id() for existing in users):
+            return False
+
+        users.append(user)
+        return True
+
+    def remove_user(self, users: list[User], user_id: int) -> bool:
+        for index, existing in enumerate(users):
+            if existing.get_user_id() == user_id:
+                users.pop(index)
+                return True
+        return False
+
+    def __repr__(self) -> str:
+        return (
+            f"Admin(id={self.get_user_id()}, name={self.get_name()!r}, "
+            f"access_level={self.get_access_level()!r}, "
+            f"admin_access_level={self.__admin_access_level!r})"
+        )
+
+
+if __name__ == "__main__":
+    users_db: list[User] = []
+
+    admin = Admin(user_id=1, name="Анна Смирнова", admin_access_level="admin")
+    emp_1 = User(user_id=2, name="Иван Петров")
+    emp_2 = User(user_id=3, name="Мария Соколова")
+
+    admin.add_user(users_db, admin)
+    admin.add_user(users_db, emp_1)
+    admin.add_user(users_db, emp_2)
+
+    print("Текущий список сотрудников:")
+    for person in users_db:
+        print(" -", person)
+
+    emp_1.set_name("Иван Петров-Сидоров")
+    print("\nОбновлённое имя сотрудника 2:", emp_1.get_name())
+    print("Уровень доступа администратора:", admin.get_admin_access_level())
+
+    admin.remove_user(users_db, user_id=2)
+    print("\nСписок после удаления сотрудника с ID=2:")
+    for person in users_db:
+        print(" -", person)
